@@ -1,8 +1,9 @@
 from pydantic import BaseModel, field_validator
-from fastapi import HTTPException, status
 
-from enum import Enum
 from decimal import Decimal
+from fastapi import HTTPException, status
+from uuid import UUID
+from enum import Enum
 
 
 class OrderStatus(str, Enum):
@@ -31,16 +32,8 @@ class DeliveryStatus(str, Enum):
     
 
 
-class OrderSchema(BaseModel):
-    user_id: int
-    status: OrderStatus
-    total_price: Decimal
-    payment_status: PymentStatus
-    delivery_status: DeliveryStatus
-
-
-class OrderResponseSchema(OrderSchema):
-    id: int
+class OrderResponseSchema(BaseModel):
+    id: UUID
     
     
 
@@ -60,6 +53,6 @@ class OrderItemCreateSchema(BaseModel):
 
 
 class OrderCreateSchema(BaseModel):
-    user_id: int
+    user_id: UUID
     items: list[OrderItemCreateSchema]
 

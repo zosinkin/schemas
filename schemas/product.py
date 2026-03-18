@@ -1,6 +1,9 @@
 from decimal import Decimal
 from pydantic import BaseModel, Field, field_validator
 from fastapi import HTTPException, status
+from uuid import UUID
+
+
 
 class ProductCreateSchema(BaseModel):
     name: str
@@ -50,7 +53,7 @@ class ProductUpdateSchema(BaseModel):
 
 
 class ProductResponseSchema(BaseModel):
-    id: int
+    id: UUID
     name: str
     description: str | None
     price: Decimal
@@ -61,17 +64,17 @@ class ProductResponseSchema(BaseModel):
 
 
 class ReserveItemSchema(BaseModel):
-    product_id: int
+    product_id: UUID
     quantity: int = 1 
 
 
 class ReserveRequestSchema(BaseModel):
-    order_id: int
+    order_id: UUID
     items: list[ReserveItemSchema]
 
 
 class ReserveResponseSchema(BaseModel):
-    id: int
+    id: UUID
     quantity: int
     price: Decimal
     

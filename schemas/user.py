@@ -2,17 +2,7 @@ from pydantic import BaseModel, EmailStr, field_validator, ValidationError, Conf
 from typing import Optional
 from datetime import datetime
 import re
-
-
-
-class LoginRequestSchema(BaseModel):
-    email: str
-    password: str
-
-
-class TokenSchema(BaseModel):
-    access_token: str
-    token_type: str
+from uuid import UUID
 
 
 class UserCreateSchema(BaseModel):
@@ -34,24 +24,39 @@ class UserCreateSchema(BaseModel):
     @field_validator("password", mode="before")
     @classmethod
     def validate_password(cls, password):
-        regexp_pass = r'^(?=.*[a-z])(?=.*[A-Z])(?=.*\d)(?=.*[@$!%*#?&])[A-Za-z\d@$!%*#?&]{8,}$'
+        regexp_pass = r'^(?=.*[a-z])(?=.*[A-Z])(?=.*\d)(?=.*[@$!%*#?&]).{8,}$'
 
-        if (len(password) < 8):
+        if not isinstance(password, str):
+            raise ValueError("Пароль должен быть строкой")
+
+        if len(password) < 8:
             raise ValueError("Пароль должен содержать минимум 8 символов.")
-        if (re.match(regexp_pass, password)):
-            raise ValueError("Пароль должен содержать символы в обоих регистрах.")
+
+        if re.fullmatch(regexp_pass, password) is None:
+            raise ValueError(
+                "Пароль должен содержать хотя бы одну заглавную букву, "
+                "одну строчную, цифру и спецсимвол."
+            )
+
         return password
-    
-    model_config = ConfigDict(from_attributes=True)
 
 
 
 class UserResponseSchema(BaseModel):
-    id: int
-    email: str
+    email: EmailStr
     fullname: Optional[str] = None
     is_active: bool
     created_at: datetime
+    is_seller: bool
 
     model_config = ConfigDict(from_attributes=True)
+
+
+class UserUpdateSchema(BaseModel):
+    email: EmailStr | None = None
+    fullname: str | None = None
+    is_active: bool | None = None
+    is_seller: bool | None = None
+
+
 
